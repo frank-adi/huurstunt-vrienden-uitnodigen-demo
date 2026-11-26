@@ -1,0 +1,1030 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Vrienden uitnodigen · Huurstunt</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&amp;display=swap" referrerpolicy="no-referrer">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #111827;
+      --muted: #6b7280;
+      --body: #4b5563;
+      --canvas: #fdfcfc;
+      --line: #e5e7eb;
+      --slate: #354852;
+      --blue: #1644d0;
+      --blue-hover: #1538ab;
+      --blue-light: #eff6ff;
+      --blue-border: #c5d7fc;
+      --gray-light: #f3f4f6;
+      --radius: 16px;
+      --header-height: 81px;
+      font: 400 16px/1.5 Lexend, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--canvas);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; }
+    main { min-height: 67vh; }
+    a { color: var(--blue); text-underline-offset: 3px; }
+    a:hover { color: var(--blue-hover); }
+    :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+    h1, h2, h3, p, figure, dl { margin: 0; }
+    h1, h2, h3 { font-weight: 600; line-height: 1.25; }
+    h1 { font-size: clamp(1.875rem, 3.3vw, 2.5rem); }
+    h2 { font-size: clamp(1.25rem, 2.5vw, 1.5rem); }
+    h3 { font-size: 1.125rem; }
+    p + p { margin-top: .7rem; }
+    .wrap { width: min(1280px, calc(100% - 32px)); margin-inline: auto; }
+    .symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { width: 22px; height: 22px; flex: none; }
+    .brand-logo { display: block; width: 165px; height: auto; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+    .topbar { position: sticky; top: 0; z-index: 3; background: var(--canvas); border-bottom: 1px solid var(--line); }
+    .topbar .wrap, .nav, .main-links, .nav-tools { display: flex; align-items: center; }
+    .topbar .wrap { width: calc(100% - 32px); min-height: calc(var(--header-height) - 1px); justify-content: space-between; gap: 12px; }
+    .nav { gap: 30px; }
+    .main-links { gap: 32px; }
+    .topbar a { text-decoration: none; color: var(--ink); font-weight: 600; }
+    .topbar a:hover { color: var(--blue); }
+    .nav-tools { gap: 12px; }
+    .nav-tool {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      min-width: 38px; min-height: 40px; padding: 5px; background: transparent;
+      border: 0; border-radius: 8px; font: inherit; font-weight: 600; color: var(--ink); cursor: pointer;
+    }
+    .nav-tool:hover { background: var(--blue-light); }
+    .nav-tool .icon { color: var(--slate); }
+    .notices { position: relative; }
+    .notices summary { list-style: none; }
+    .notices summary::-webkit-details-marker { display: none; }
+    .notice-popover {
+      position: absolute; right: 0; top: calc(100% + 8px); width: min(17rem, calc(100vw - 48px));
+      padding: 1rem; border: 1px solid var(--line); border-radius: 12px;
+      background: #fff; box-shadow: 0 10px 24px #11182718; font-size: .9rem;
+    }
+    .notice-popover p { margin: .35rem 0; color: var(--body); }
+    .notice-popover a { color: var(--blue); text-decoration: underline; }
+    .breadcrumbs {
+      display: flex; align-items: center; gap: .5rem; flex-wrap: wrap;
+      margin-block: 1.2rem; font-size: .875rem; color: var(--muted);
+    }
+    .breadcrumbs a { color: var(--body); text-decoration: none; }
+    .breadcrumbs a:hover { color: var(--blue); text-decoration: underline; }
+    .breadcrumbs .icon { width: 12px; height: 12px; }
+    .page { padding-bottom: clamp(2.8rem, 6vw, 5rem); }
+    .account-page {
+      display: grid; grid-template-columns: 286px minmax(0, 1fr);
+      min-height: calc(100dvh - var(--header-height)); background: #fafafa;
+    }
+    .account-sidebar {
+      position: sticky; top: var(--header-height); height: calc(100dvh - var(--header-height));
+      display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;
+      min-height: 0; padding: 14px; overflow-y: auto;
+      background: var(--canvas); border-right: 1px solid var(--line);
+    }
+    .account-menu-toggle { display: none; }
+    .account-menu-list { list-style: none; margin: 0; padding: 0; }
+    .account-menu-list li + li { margin-top: 8px; }
+    .account-menu-row {
+      display: flex; align-items: center; min-height: 60px; gap: .67rem;
+      padding-inline: .65rem .2rem; color: #172c40; font-size: .98rem; text-decoration: none;
+    }
+    .account-menu-row .icon { width: 15px; height: 15px; color: #354852; }
+    .account-menu-row[aria-current="page"] { color: var(--blue); font-weight: 600; }
+    .account-menu-row[aria-current="page"] .icon { color: inherit; }
+    .account-tier, .account-demo-label {
+      background: var(--blue-light); color: var(--blue); border: 1px solid var(--line);
+      border-radius: 6px; padding: .18rem .46rem; font-size: .75rem; font-weight: 600;
+    }
+    .account-tier { margin-left: auto; }
+    .account-sidebar-bottom { display: grid; gap: 1rem; }
+    .account-plan {
+      border-left: 2px solid var(--blue); background: var(--blue-light); color: var(--blue);
+      border-radius: 6px; padding: .55rem .65rem; font-size: .875rem;
+    }
+    .account-plan strong { display: block; margin-bottom: .2rem; font-size: .97rem; font-weight: 600; }
+    .account-sidebar-bottom .btn { width: 100%; min-height: 52px; }
+    .account-main { width: min(1280px, 100%); min-width: 0; margin-inline: auto; padding: 36px 16px 50px; }
+    .account-intro {
+      display: flex; align-items: end; justify-content: space-between; gap: .75rem;
+      margin-bottom: 28px;
+    }
+    .account-intro .eyebrow {
+      color: #102b84; font-size: .875rem; letter-spacing: .095em; margin-bottom: 1px;
+    }
+    .account-intro h1 { font-size: clamp(1.67rem, 2.3vw, 1.875rem); }
+    .account-demo-label { color: var(--body); background: #fff; white-space: nowrap; }
+    .lead { margin-top: .65rem; color: var(--muted); font-size: 1.05rem; max-width: 43rem; }
+    .eyebrow { color: var(--blue); margin-bottom: .55rem; font-size: .875rem; font-weight: 600; }
+    .small { font-size: .875rem; }
+    .small, .subtle { color: var(--muted); }
+    .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem 1rem; }
+    .account-columns {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem; align-items: stretch;
+    }
+    .card, .wallet, .panel {
+      padding: clamp(1.125rem, 2.3vw, 1.65rem); border: 1px solid var(--line);
+      border-radius: var(--radius); background: #fff;
+    }
+    .account-card {
+      display: flex; flex-direction: column; min-width: 0; padding: 0; overflow: hidden;
+      box-shadow: 0 3px 0 #e1e4e8;
+    }
+    .account-card-visual {
+      display: grid; min-height: 145px; padding: 1.15rem 1.5rem; place-items: center;
+      background: var(--blue-light);
+    }
+    .gift-visual { position: relative; place-content: center; }
+    .gift-visual > .icon { width: 54px; height: 54px; color: var(--blue); }
+    .account-card-body {
+      display: flex; flex: 1; flex-direction: column; align-items: start;
+      gap: .65rem; padding: 1rem clamp(1rem, 1.55vw, 1.5rem) 1.25rem;
+    }
+    .account-card-body > .btn, .account-card-body > .link-box { margin-top: auto; }
+    .account-card-body > .link-box { width: 100%; flex-wrap: wrap; }
+    .icon-tile {
+      display: inline-grid; place-items: center; width: 42px; height: 42px; flex: none;
+      border-radius: 9px; background: var(--blue-light); color: var(--blue);
+    }
+    .account-card h2, .wallet h2 { font-size: clamp(1.125rem, 1.45vw, 1.25rem); }
+    .account-card p { color: var(--muted); font-size: .9rem; }
+    .gift-count {
+      position: absolute; bottom: .9rem; left: 1.25rem; color: var(--blue);
+      background: #fff; border-radius: 100px; padding: .25rem .65rem; font-size: .82rem; font-weight: 600;
+    }
+    .wallet {
+      display: flex; flex-direction: column; justify-content: space-between; gap: .35rem;
+      background: var(--blue-light); border-color: var(--blue-border);
+    }
+    .wallet .amount {
+      display: block; font-size: clamp(2rem, 3vw, 2.5rem); line-height: 1.15;
+      font-weight: 600; color: var(--blue); margin: .4rem 0 .85rem; font-variant-numeric: tabular-nums;
+    }
+    .wallet dl {
+      border-top: 1px solid var(--blue-border); padding-top: .65rem; margin-bottom: 1rem;
+      display: grid; grid-template-columns: 1fr auto; gap: .3rem .7rem; font-size: .875rem;
+    }
+    .wallet dt { color: var(--body); }
+    .wallet dd { margin: 0; font-weight: 600; text-align: right; }
+    .wallet .small { margin-top: .55rem; }
+    .wallet .btn { width: 100%; }
+    .split { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .split > div { display: flex; flex-direction: column; gap: .12rem; }
+    .split > div + div { border-left: 1px solid var(--blue-border); padding-left: 1rem; }
+    .split strong { color: var(--blue); font-size: 1.85rem; line-height: 1.25; font-weight: 600; }
+    .split span { color: var(--body); font-size: .85rem; }
+    .link-box { display: flex; gap: .5rem; }
+    .link-box .url { flex: 1 1 9rem; }
+    .link-box .btn { flex: 0 0 auto; white-space: nowrap; }
+    .url {
+      min-width: 0; width: 100%; background: #fff; color: var(--ink);
+      border: 1px solid var(--line); border-radius: 8px; padding: .65rem .7rem; font: inherit; font-size: .875rem;
+    }
+    .btn {
+      appearance: none; border: 1px solid transparent; border-radius: 8px; padding: .7rem .95rem; min-height: 44px;
+      display: inline-flex; justify-content: center; align-items: center; gap: .45rem;
+      font: inherit; font-weight: 600; line-height: 1.35; text-decoration: none;
+      background: var(--blue); color: #fff; cursor: pointer;
+    }
+    .btn:hover { background: var(--blue-hover); color: #fff; }
+    .btn.secondary { background: #e9eef1; color: var(--slate); }
+    .btn.secondary:hover { background: #dce6ec; color: var(--ink); }
+    .btn:disabled { background: #e1e8f7; color: #425775; cursor: default; }
+    .btn .icon { width: 18px; height: 18px; }
+    .under-link { display: inline-block; margin-top: .7rem; font-size: .875rem; font-weight: 500; }
+    .activity { margin-top: 2rem; }
+    .activity h2 { margin-bottom: .85rem; }
+    .table-box { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { padding: .72rem .6rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: #f9fafb; color: var(--body); font-weight: 500; }
+    th:first-child, td:first-child { padding-left: .72rem; white-space: nowrap; }
+    th:last-child, td:last-child { padding-right: .72rem; }
+    .activity table { border-collapse: separate; border-spacing: 0; }
+    .activity th, .activity td { padding: .85rem clamp(.6rem, 1.2vw, 1.5rem); }
+    .activity th { padding-block: .35rem .8rem; color: var(--ink); background: transparent; border: 0; font-weight: 600; }
+    .activity tbody td { background: #f3f7f9; color: var(--ink); vertical-align: middle; }
+    .activity tbody tr:first-child td { border-top: 1px solid var(--line); }
+    .activity tbody td:first-child { border-left: 1px solid var(--line); }
+    .activity tbody td:last-child { border-right: 1px solid var(--line); }
+    .activity tbody tr:first-child td:first-child { border-top-left-radius: 8px; }
+    .activity tbody tr:first-child td:last-child { border-top-right-radius: 8px; }
+    .activity tbody tr:last-child td:first-child { border-bottom-left-radius: 8px; }
+    .activity tbody tr:last-child td:last-child { border-bottom-right-radius: 8px; }
+    .money { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+    td.money { font-weight: 600; }
+    .status {
+      display: inline-block; white-space: nowrap; font-size: .75rem; font-weight: 500;
+      border-radius: 5px; padding: .16rem .45rem; background: var(--blue-light); color: var(--blue-hover);
+    }
+    .status-pending { background: #fff7df; color: #734d0c; }
+    .status-requested { background: var(--gray-light); color: var(--body); }
+    .status-paid { background: #eaf7ef; color: #19613a; }
+    .demo-actions { margin-top: .9rem; display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .85rem; }
+    button.text {
+      padding: .25rem 0; border: 0; background: transparent; color: var(--blue);
+      font: inherit; font-size: .875rem; font-weight: 500; cursor: pointer;
+      text-decoration: underline; text-underline-offset: 3px; text-align: left;
+    }
+    button.text:disabled { color: var(--muted); text-decoration: none; cursor: default; }
+    .public-hero { background: #f4f7fd; }
+    .public-hero-inner {
+      min-height: 440px; padding-block: clamp(2rem, 5vw, 4.25rem);
+      display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+      gap: clamp(1.75rem, 5vw, 4.25rem); align-items: center;
+    }
+    .public-hero h1 { font-size: clamp(2.15rem, 4.6vw, 3.75rem); line-height: 1.17; text-wrap: balance; }
+    .public-hero h1 span { display: block; color: var(--blue); }
+    .public-hero .lead { margin-top: 1rem; max-width: 34rem; font-size: clamp(1rem, 2vw, 1.2rem); }
+    .public-hero .btn { margin-top: 1.4rem; min-height: 50px; box-shadow: 0 10px 15px #1644d024; }
+    .feature-figure { position: relative; align-self: center; min-width: 0; margin: 0 0 1.5rem 1rem; }
+    .feature-image {
+      display: block; width: 100%; height: auto; aspect-ratio: 1.64; object-fit: cover;
+      border-radius: var(--radius); background: #e4edfd; color: var(--body); border: 1px solid var(--line);
+    }
+    .gift-preview {
+      position: absolute; left: -1rem; bottom: -1.35rem;
+      display: flex; align-items: center; gap: .8rem; width: max-content; max-width: calc(100% + 1rem);
+      padding: .85rem 1rem; border: 1px solid var(--blue-border); border-radius: 12px;
+      box-shadow: 0 10px 24px #11182720; background: #fff;
+    }
+    .gift-preview strong, .gift-preview .small { display: block; }
+    .gift-preview strong { font-weight: 600; }
+    .gift-preview .small { font-size: .8rem; }
+    .public-content { margin-top: clamp(2rem, 5vw, 4rem); }
+    .public-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.15rem; }
+    .public-cards .card strong { display: block; margin: .7rem 0 .3rem; color: var(--blue); font-size: 1.8rem; font-weight: 600; }
+    .public-cards .card p { margin-top: .5rem; color: var(--body); font-size: .92rem; }
+    .faq { max-width: 820px; margin: clamp(2rem, 5vw, 4rem) auto 0; }
+    .faq h2, .doc h2 { margin-bottom: .8rem; }
+    .faq details { border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: .9rem 1rem; }
+    .faq details + details { margin-top: .6rem; }
+    .faq summary {
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+      list-style: none; cursor: pointer; font-weight: 600;
+    }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: "+"; flex: none; font-size: 1.3rem; font-weight: 400; color: var(--blue); line-height: 1; }
+    .faq details[open] summary::after { content: "−"; }
+    .faq details p { margin-top: .55rem; color: var(--body); }
+    .narrow { max-width: 43rem; margin-inline: auto; }
+    .recipient, .doc { padding-top: clamp(1.75rem, 5vw, 3.5rem); }
+    .recipient .panel, .doc .panel { margin-top: 1.15rem; }
+    .recipient .actions { margin-top: 1rem; }
+    .notice { background: var(--blue-light); border-radius: 8px; padding: .72rem .85rem; margin-top: .9rem; }
+    .doc { max-width: 61rem; }
+    .doc ul { padding-left: 1.35rem; margin: .7rem 0 0; }
+    .doc li + li { margin-top: .45rem; }
+    .doc code { overflow-wrap: anywhere; }
+    .footer { padding-top: clamp(1.8rem, 4vw, 3.75rem); background: #f9fafb; border-top: 1px solid var(--line); color: var(--muted); }
+    body:has(#account:not([hidden])) :is(.footer, .demo-bar) { display: none; }
+    .footer-grid {
+      display: grid; grid-template-columns: minmax(10rem, 1.8fr) repeat(4, minmax(0, 1fr));
+      gap: 1.4rem; padding-bottom: 2.2rem; font-size: .875rem;
+    }
+    .footer-brand .brand-logo { width: 137px; }
+    .footer-brand p { max-width: 13rem; margin-top: .75rem; }
+    .footer-grid h3 { color: var(--ink); font-size: .875rem; margin-bottom: .75rem; }
+    .footer a { color: var(--body); text-decoration: none; }
+    .footer a:hover { color: var(--blue); text-decoration: underline; }
+    .footer-links { list-style: none; display: grid; gap: .55rem; margin: 0; padding: 0; }
+    .footer a.feature-link { color: var(--blue); font-weight: 500; }
+    .footer-meta, .demo-bar .wrap {
+      display: flex; gap: .45rem 1.4rem; align-items: center; flex-wrap: wrap; padding-block: .85rem;
+    }
+    .footer-meta { border-top: 1px solid var(--line); font-size: .82rem; }
+    .footer-meta a:first-of-type { margin-left: auto; }
+    .demo-bar { border-top: 1px solid var(--line); font-size: .78rem; background: var(--canvas); color: var(--muted); }
+    .demo-bar .wrap { justify-content: space-between; padding-block: .55rem; }
+    dialog {
+      width: min(36rem, calc(100% - 2rem)); max-height: calc(100% - 2rem);
+      padding: 1.5rem; border: 1px solid var(--line); border-radius: var(--radius);
+      color: var(--ink); background: #fff; box-shadow: 0 12px 40px #11182724;
+    }
+    dialog::backdrop { background: #11182780; }
+    .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .65rem; }
+    .dialog-head form { margin: 0; }
+    .close {
+      display: inline-grid; place-items: center; width: 40px; height: 40px;
+      border: 0; border-radius: 8px; background: transparent; color: var(--slate); font-size: 1.6rem; cursor: pointer;
+    }
+    .close:hover { background: var(--gray-light); }
+    .gift-links { display: grid; gap: .7rem; margin-top: .75rem; }
+    .gift-link { display: grid; gap: .42rem; border-top: 1px solid var(--line); padding-top: .7rem; }
+    .gift-link > div:first-child { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+    .dialog-actions { justify-content: flex-end; margin-top: 1rem; }
+    .site-menu {
+      width: min(100%, 408px); max-width: none; height: 100dvh; max-height: none;
+      margin: 0 0 0 auto; inset: 0 0 0 auto; padding: clamp(1.2rem, 4vw, 2.5rem);
+      border: 0; border-radius: 0; box-shadow: none; overflow-y: auto;
+    }
+    .site-menu .dialog-head { margin: .8rem 0 1.5rem; }
+    .site-menu .brand-logo { width: min(224px, 59vw); }
+    .menu-cta { padding-block: 1.5rem; border-block: 1px solid var(--line); }
+    .menu-cta .btn { width: 100%; min-height: 54px; }
+    .menu-links { list-style: none; padding: 0; margin: 1.5rem 0 0; }
+    .menu-links a {
+      display: flex; align-items: center; justify-content: space-between; gap: .7rem;
+      width: 100%; padding: .61rem .5rem; color: var(--ink); text-decoration: none;
+      font-size: 1.12rem; font-weight: 600; border-radius: 8px;
+    }
+    .menu-links .icon { width: 16px; height: 16px; }
+    .menu-links a:hover, .menu-links [aria-current="page"] { background: var(--blue-light); color: var(--blue); }
+    .menu-links .feature-link { color: var(--blue); }
+    .toast {
+      position: fixed; z-index: 4; bottom: 1rem; right: 1rem; max-width: calc(100% - 2rem);
+      background: var(--ink); color: #fff; padding: .7rem .9rem; border-radius: 8px;
+      box-shadow: 0 4px 20px #11182725; font-size: .875rem; pointer-events: none;
+    }
+    @media (max-width: 1210px) {
+      .account-page { grid-template-columns: 246px minmax(0, 1fr); }
+      .account-menu-row { font-size: .9rem; }
+    }
+    @media (max-width: 1060px) {
+      .account-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .wallet { grid-column: 1 / -1; }
+      .wallet .btn { width: auto; }
+    }
+    @media (max-width: 900px) {
+      .main-links { display: none; }
+      .public-hero-inner { min-height: auto; }
+      .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .account-page { display: block; }
+      .account-sidebar {
+        position: static; display: block; height: auto; padding: .45rem 1rem;
+        border-right: 0; border-bottom: 1px solid var(--line);
+      }
+      .account-menu-toggle {
+        display: flex; align-items: center; justify-content: space-between; width: 100%;
+        min-height: 40px; padding: 0 .15rem; background: none; border: 0;
+        font: inherit; font-size: .94rem; font-weight: 600; color: var(--ink); cursor: pointer;
+      }
+      .account-menu-toggle .icon { transform: rotate(90deg); width: 15px; height: 15px; }
+      .account-menu-toggle[aria-expanded="true"] .icon { transform: rotate(-90deg); }
+      .account-sidebar:not(.is-open) nav, .account-sidebar-bottom { display: none; }
+      .account-menu-list li + li { margin-top: 0; }
+      .account-menu-row { min-height: 44px; }
+      .account-tier { margin-left: 0; }
+      .account-main { padding-top: 24px; }
+    }
+    @media (max-width: 680px) {
+      :root { --header-height: 73px; }
+      .topbar .brand-logo { width: 129px; }
+      .nav-tools { gap: 5px; }
+      .nav-tool { min-width: 34px; }
+      .nav-tool .menu-label { display: none; }
+      .notice-popover { right: -2.3rem; }
+      .breadcrumbs { margin-block: .9rem; }
+      .account-intro { align-items: start; margin-bottom: 1.3rem; }
+      .account-columns, .public-hero-inner, .public-cards { grid-template-columns: 1fr; }
+      .wallet .btn { width: 100%; }
+      .public-hero-inner { gap: 1.6rem; }
+      .feature-figure { margin-left: .65rem; }
+      .gift-preview { left: -.65rem; max-width: calc(100% + .65rem); }
+      .link-box { flex-wrap: wrap; }
+      .link-box .url { flex-basis: 100%; }
+      table { font-size: .8rem; }
+      th, td { padding: .6rem .35rem; }
+      th:first-child, td:first-child { padding-left: .35rem; }
+      th:last-child, td:last-child { padding-right: .35rem; }
+      .status { white-space: normal; }
+      .footer-meta a:first-of-type { margin-left: 0; }
+    }
+    @media (max-width: 360px) {
+      .nav-tools { gap: 2px; }
+      .nav-tool { min-width: 30px; }
+    }
+  </style>
+</head>
+<body data-hosted-demo="true">
+  <svg class="symbols" width="0" height="0" aria-hidden="true">
+    <defs>
+      <clipPath id="brand-hs-clip"><path d="M1071.02 1109.09h319.01v655.66l248.66 248.87-4.6 6.6c366.59 32.98 661.26-408.8 458.02-833.76-70.81-111.87-161.32-203.054-279.51-265.183-330.21-183.324-771.74-53.988-966.1 278.173-55.473 111.43-86.547 236.25-86.547 368.07 0 296.96 185.461 587.83 429.627 740.59 143.19 89.59 321.81 125.7 460.07 125.7 327.88 0 536.03-173.36 691.55-330.52-196.7 266.46-512.9 439.32-869.52 439.32-596.559 0-1080.141-483.59-1080.141-1080.13 0-596.558 483.582-1080.14 1080.141-1080.14 429.05 0 799.68 250.137 973.96 612.558 133.61 304.652 85.18 673.252-117.09 942.192-218.6 256.03-507.07 360.78-861.41 322.89l-.43.61-.73-.73h-.01v-.02l-394.95-395.56z" clip-rule="evenodd"></path></clipPath>
+      <linearGradient id="brand-hs-gradient" gradientTransform="matrix(10 0 0 10 -490 -3210)" gradientUnits="userSpaceOnUse" y2="581.197" x2="289.381" y1="431.909" x1="188.003"><stop offset="0" stop-color="#c23b37"></stop><stop offset="1" stop-color="#fff"></stop></linearGradient>
+    </defs>
+    <symbol id="brand-huurstunt" viewBox="0 0 1694.6667 392">
+      <g clip-path="url(#brand-hs-clip)" transform="matrix(.13333 0 0 -.13333 0 392)"><path d="M1071.02 1109.09h319.01v655.66l248.66 248.87-4.6 6.6c366.59 32.98 661.26-408.8 458.02-833.76-70.81-111.87-161.32-203.054-279.51-265.183-330.21-183.324-771.74-53.988-966.1 278.173-55.473 111.43-86.547 236.25-86.547 368.07 0 296.96 185.461 587.83 429.627 740.59 143.19 89.59 321.81 125.7 460.07 125.7 327.88 0 536.03-173.36 691.55-330.52-196.7 266.46-512.9 439.32-869.52 439.32-596.559 0-1080.141-483.59-1080.141-1080.13 0-596.558 483.582-1080.14 1080.141-1080.14 429.05 0 799.68 250.137 973.96 612.558 133.61 304.652 85.18 673.252-117.09 942.192-218.6 256.03-507.07 360.78-861.41 322.89l-.43.61-.73-.73h-.01v-.02l-394.95-395.56v-755.19" fill="url(#brand-hs-gradient)"></path></g>
+      <path d="M196.705 28.34c-92.66 0-168.041 75.381-168.041 168.039 0 92.656 75.381 168.037 168.041 168.037 92.658 0 168.038-75.381 168.038-168.037 0-92.658-75.38-168.039-168.038-168.039zm0 363.623C88.855 391.96 1.12 304.224 1.12 196.379 1.12 88.532 88.856.793 196.705.793c107.847 0 195.583 87.739 195.583 195.586 0 107.845-87.736 195.584-195.583 195.584" fill="#2d4e6a" fill-rule="evenodd"></path>
+      <path d="M470.833 298.081V94.672h37.672v83.937h100.248V94.672h37.72v203.41h-37.72v-86.753H508.505v86.752h-37.672M801.607 148.752v149.33H772.14l-4.515-19.08c-17.185 12.72-35.39 19.08-54.614 19.08-30.536 0-45.828-18.06-45.828-54.178v-95.152h37.72v94.132c0 16.506 7.185 24.759 21.604 24.759 12.233 0 24.709-4.903 37.38-14.662V148.752h37.72m161.283 0v149.33h-29.469l-4.514-19.08c-17.186 12.72-35.39 19.08-54.613 19.08-30.536 0-45.828-18.06-45.828-54.178v-95.152h37.72v94.132c0 16.506 7.186 24.759 21.603 24.759 12.235 0 24.71-4.903 37.381-14.662V148.752h37.722m26.856 149.329V148.752h29.177l4.708 19.03c13.06-12.67 26.895-19.03 41.508-19.03v30.439c-14.03 0-26.604 5.825-37.672 17.477v101.413h-37.721m88.026-7.136v-31.264c16.603 6.651 35.778 9.952 57.479 9.952 16.215 0 24.321-5.194 24.321-15.632 0-9.952-5.485-14.952-16.36-14.952h-27.04c-30.342 0-45.488-14.904-45.488-44.809 0-31.264 22.136-46.895 66.411-46.895 18.788 0 36.459 2.816 53.061 8.495v31.312c-16.602-6.65-34.613-9.95-54.08-9.95-20.389 0-30.536 5.193-30.536 15.631 0 9.951 5.923 14.952 17.768 14.952h24.176c33.158 0 49.76 14.903 49.76 44.76 0 31.312-21.117 46.944-63.401 46.944-20.777 0-39.468-2.816-56.07-8.544m134.969-166.369h27.914l5.68 24.176h37.526v29.857h-33.399v68.692c0 13.933 6.02 20.924 18.059 20.924h15.34v29.856h-33.546c-25.049 0-37.574-13.399-37.574-40.245v-133.26m222.457 24.176v149.33h-29.48l-4.507-19.08c-17.186 12.72-35.386 19.08-54.613 19.08-30.54 0-45.83-18.06-45.83-54.178v-95.152h37.723v94.132c0 16.506 7.187 24.759 21.6 24.759 12.227 0 24.707-4.903 37.374-14.662V148.752h37.733m26.853 149.329V148.752h29.174l4.706 21.896c14.28-14.613 30.587-21.896 48.894-21.896 35.386 0 53.053 18.4 53.053 55.15v94.18h-37.667v-94.18c0-16.458-8.2-24.711-24.613-24.711-12.24 0-24.173 4.854-35.827 14.661v104.23h-37.72M1622.6 124.576h27.92l5.68 24.176h37.52v29.857h-33.4v68.692c0 13.933 6.027 20.924 18.067 20.924h15.333v29.856h-33.547c-25.04 0-37.573-13.399-37.573-40.245v-133.26" fill="#2e4768"></path>
+    </symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="6.7"/><path d="m16 16 4.4 4.4"/></g></symbol>
+    <symbol id="icon-account" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="3"/><path d="M5.9 18.5c1.2-5.5 11-5.5 12.2 0"/></g></symbol>
+    <symbol id="icon-bell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M18.6 8.8c0-3.6-2.6-6.4-6.6-6.4S5.4 5.2 5.4 8.8c0 4.7-2.8 6.4-2.8 8.1h18.8c0-1.7-2.8-3.4-2.8-8.1ZM10 20a2 2 0 0 0 4 0"/><circle cx="6" cy="3" r="3.1" fill="#1644d0" stroke="#fdfcfc" stroke-width="1"/></g></symbol>
+    <symbol id="icon-menu" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5.5h19M2.5 12h19M2.5 18.5h19"/></g></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></g></symbol>
+    <symbol id="icon-gift" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8H8.5a2.5 2.5 0 1 1 2.4-3.2L12 8Zm0 0h3.5a2.5 2.5 0 1 0-2.4-3.2L12 8Z"/></g></symbol>
+    <symbol id="icon-link" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 13.4a4 4 0 0 0 5.7 0l4-4a4 4 0 0 0-5.7-5.7l-2.4 2.4m1.2 4.5a4 4 0 0 0-5.7 0l-4 4a4 4 0 1 0 5.7 5.7l2.4-2.4"/></g></symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="7.5" y="7.5" width="12.5" height="13" rx="2"/><path d="M16.5 7.5V5.3a2 2 0 0 0-2-2h-9a2 2 0 0 0-2 2v9.9a2 2 0 0 0 2 2h2"/></g></symbol>
+    <symbol id="icon-wallet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-14 5h4"/></g></symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v7m0 4v7m7-18v12m0 4v2m7-18v3m0 4v11M3 10h4v4H3zm7 5h4v4h-4zm7-9h4v4h-4z"/></g></symbol>
+    <symbol id="icon-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m4 7 8 6 8-6M4 17l5-5m11 5-5-5"/></g></symbol>
+    <symbol id="icon-spark" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m5 19 11-11 2 2L7 21Zm8-8 2 2m5-10v4m-2-2h4M8 3v4M6 5h4M3 10v4m-2-2h4"/></g></symbol>
+    <symbol id="icon-heart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 7.5a4.6 4.6 0 0 0-6.5 0L12 9.3l-2-1.8a4.6 4.6 0 0 0-6.5 6.5L12 22l8.5-8a4.6 4.6 0 0 0 0-6.5Z" transform="translate(0 -2)"/></g></symbol>
+    <symbol id="icon-house" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8M5 10v10h14V10m-10 10v-6h6v6"/></g></symbol>
+    <symbol id="icon-recent" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7 3c0 4 1 6 5 9-4 3-5 5-5 9m10-18c0 4-1 6-5 9 4 3 5 5 5 9"/></g></symbol>
+    <symbol id="icon-info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/></g></symbol>
+  </svg>
+  <header class="topbar">
+    <div class="wrap">
+      <a href="https://www.huurstunt.nl/" target="_blank" rel="noopener" aria-label="Huurstunt, homepagina"><svg class="brand-logo" viewBox="0 0 1694.6667 392" aria-hidden="true"><use href="#brand-huurstunt"></use></svg></a>
+      <nav class="nav" aria-label="Hoofdmenu">
+        <div class="main-links">
+          <a href="https://www.huurstunt.nl/huren/nederland" target="_blank" rel="noopener">Huren</a>
+          <a href="https://www.huurstunt.nl/woning-verhuren" target="_blank" rel="noopener">Verhuren</a>
+          <a href="https://www.huurstunt.nl/zoekopdracht" target="_blank" rel="noopener">Zoekopdracht</a>
+        </div>
+        <div class="nav-tools">
+          <a href="https://www.huurstunt.nl/huren/nederland" target="_blank" rel="noopener" class="nav-tool" aria-label="Zoeken"><svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg></a>
+          <a id="account-nav" href="#account" class="nav-tool" aria-label="Mijn account"><svg class="icon" aria-hidden="true"><use href="#icon-account"></use></svg></a>
+          <details id="site-notices" class="notices">
+            <summary class="nav-tool" aria-label="Meldingen"><svg class="icon" aria-hidden="true"><use href="#icon-bell"></use></svg></summary>
+            <div class="notice-popover">
+              <strong>Meldingen</strong>
+              <p>De Vriendenpassen staan klaar in je account.</p>
+              <a href="#account">Bekijk je Vriendenpassen</a>
+            </div>
+          </details>
+          <button type="button" class="nav-tool" id="menu-open" aria-controls="site-menu" aria-haspopup="dialog" aria-expanded="false" aria-label="Menu openen"><svg class="icon" aria-hidden="true"><use href="#icon-menu"></use></svg> <span class="menu-label">Menu</span></button>
+        </div>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section id="account" class="account-page" data-view aria-labelledby="account-title">
+      <aside class="account-sidebar" id="account-sidebar">
+        <button class="account-menu-toggle" id="account-menu-toggle" aria-controls="account-menu" aria-expanded="false" type="button">
+          Mijn account <svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg>
+        </button>
+        <nav id="account-menu" aria-label="Mijn account">
+          <ul class="account-menu-list">
+            <li><span class="account-menu-row"><svg class="icon" aria-hidden="true"><use href="#icon-settings"></use></svg> <span>Accountgegevens</span><span class="account-tier">Premium</span></span></li>
+            <li><span class="account-menu-row"><svg class="icon" aria-hidden="true"><use href="#icon-mail"></use></svg> <span>Facturen</span></span></li>
+            <li><span class="account-menu-row"><svg class="icon" aria-hidden="true"><use href="#icon-spark"></use></svg> <span>Zoekopdrachten</span></span></li>
+            <li><span class="account-menu-row"><svg class="icon" aria-hidden="true"><use href="#icon-heart"></use></svg> <span>Favoriete woningen</span></span></li>
+            <li><a class="account-menu-row" id="account-current-link" href="#account" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#icon-gift"></use></svg> <span>Vrienden uitnodigen</span></a></li>
+            <li><span class="account-menu-row"><svg class="icon" aria-hidden="true"><use href="#icon-house"></use></svg> <span>Mijn advertenties</span></span></li>
+            <li><span class="account-menu-row"><svg class="icon" aria-hidden="true"><use href="#icon-recent"></use></svg> <span>Recent bekeken</span></span></li>
+            <li><span class="account-menu-row"><svg class="icon" aria-hidden="true"><use href="#icon-info"></use></svg> <span>Handige tips</span></span></li>
+          </ul>
+        </nav>
+        <div class="account-sidebar-bottom">
+          <div class="account-plan">
+            <strong>Premium Account</strong>
+            <p>Voorbeeldaccount in deze demo.</p>
+          </div>
+          <a href="#uitleg" class="btn secondary">Uitloggen</a>
+        </div>
+      </aside>
+      <div class="account-main">
+        <div class="account-intro">
+          <div>
+            <p class="eyebrow">MIJN ACCOUNT</p>
+            <h1 id="account-title" tabindex="-1">Vrienden uitnodigen</h1>
+          </div>
+          <span class="account-demo-label">Ontwerpdemo</span>
+        </div>
+        <div class="account-columns">
+          <article class="card account-card">
+            <div class="account-card-visual gift-visual">
+              <svg class="icon" aria-hidden="true"><use href="#icon-gift"></use></svg>
+              <strong id="gift-count" class="gift-count" aria-live="polite">3 van 3 cadeaus beschikbaar</strong>
+            </div>
+            <div class="account-card-body">
+              <h2>Geef Premium cadeau</h2>
+              <p>Geef één vriend per Vriendenpas een maand gratis Premium. De toegang stopt automatisch na die maand.</p>
+              <button type="button" class="btn secondary" id="gifts-open">Bekijk je cadeaulinks</button>
+            </div>
+          </article>
+          <article class="card account-card">
+            <div class="account-card-visual">
+              <div class="split">
+                <div><strong>€1</strong><span>per nieuw bevestigd account</span></div>
+                <div><strong>+ €10</strong><span>bij de eerste Premium-betaling</span></div>
+              </div>
+            </div>
+            <div class="account-card-body">
+              <h2>Deel je persoonlijke link</h2>
+              <p>Ken je iemand die zoekt? Deel je link en verdien tot €11 per nieuw lid.</p>
+              <div class="link-box">
+                <input class="url" id="referral-url" aria-label="Voorbeeld van jouw persoonlijke link" readonly value="huurstunt.nl/i/DEMO-7K4M" data-share-url="https://www.huurstunt.nl/i/DEMO-7K4M">
+                <button type="button" id="copy-referral" class="btn" aria-label="Kopieer link"><svg class="icon" aria-hidden="true"><use href="#icon-copy"></use></svg> Kopieer</button>
+              </div>
+              <a class="under-link" href="#uitnodiging">Bekijk uitnodiging</a>
+            </div>
+          </article>
+          <aside class="wallet" aria-labelledby="wallet-title">
+            <div>
+              <h2 id="wallet-title">Beschikbaar saldo</h2>
+              <strong class="amount" id="balance" aria-live="polite">€ 12,00</strong>
+              <dl>
+                <dt>In behandeling</dt>
+                <dd id="pending">€ 1,00</dd>
+                <dt>Aangevraagd</dt>
+                <dd id="requested">€ 0,00</dd>
+              </dl>
+            </div>
+            <div>
+              <button type="button" id="payout-open" class="btn"><svg class="icon" aria-hidden="true"><use href="#icon-wallet"></use></svg> Saldo laten uitbetalen</button>
+              <p class="small">Uitbetaling vanaf €10.</p>
+            </div>
+          </aside>
+        </div>
+        <section class="activity" aria-labelledby="activity-title">
+          <h2 id="activity-title">Overzicht</h2>
+          <div class="table-box">
+            <table aria-label="Beloningen en uitbetalingen">
+              <thead><tr><th scope="col">Datum</th><th scope="col">Omschrijving</th><th scope="col">Status</th><th scope="col" class="money">Bedrag</th></tr></thead>
+              <tbody id="transactions"></tbody>
+            </table>
+          </div>
+          <div class="demo-actions">
+            <span class="small">Voorbeeldgegevens</span>
+            <button class="text" type="button" id="approve">Keur beloningen goed</button>
+            <button class="text" type="button" id="settle">Rond uitbetaling af</button>
+            <a class="small" href="#uitleg">Hoe werkt het?</a>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="uitleg" class="page" data-view aria-labelledby="public-title" hidden>
+      <div class="wrap">
+        <nav class="breadcrumbs" aria-label="Broodkruimelpad">
+        <a href="https://www.huurstunt.nl/" target="_blank" rel="noopener">Home</a><svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg>
+        <span aria-current="page">Verdien met Huurstunt</span>
+        <span class="account-demo-label" style="margin-left: auto">Ontwerpdemo</span>
+      </nav>
+      </div>
+      <div class="public-hero">
+        <div class="wrap public-hero-inner">
+          <div>
+            <p class="eyebrow">Verdien met Huurstunt</p>
+            <h1 id="public-title" tabindex="-1">
+              Nodig vrienden uit.
+              <span>Verdien tot €11</span>
+              per nieuw lid.
+            </h1>
+            <p class="lead">Ken je iemand die een huurwoning zoekt? Deel je persoonlijke uitnodiging of geef één maand Huurstunt Premium cadeau.</p>
+            <a href="#account" class="btn">Naar Vrienden uitnodigen <svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg></a>
+          </div>
+          <figure class="feature-figure">
+            <img class="feature-image" src="https://assets.huurstunt.nl/cdn/images/popular-locations/featured/groningen.webp" alt="Huizen aan een gracht in Groningen" width="560" height="342" decoding="async" loading="lazy" referrerpolicy="no-referrer">
+            <figcaption class="gift-preview">
+              <span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#icon-gift"></use></svg></span>
+              <div>
+                <strong>1 maand Premium cadeau</strong>
+                <span class="small">Zonder automatische verlenging</span>
+              </div>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="wrap public-content">
+        <section aria-labelledby="steps-title">
+          <h2 id="steps-title">Zo werkt het</h2>
+          <div class="public-cards">
+            <article class="card">
+              <span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#icon-account"></use></svg></span>
+              <strong>€1</strong>
+              <h3>Per nieuw account</h3>
+              <p>Je krijgt €1 als iemand via jouw link een nieuw account aanmaakt en bevestigt.</p>
+            </article>
+            <article class="card">
+              <span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#icon-wallet"></use></svg></span>
+              <strong>+ €10</strong>
+              <h3>Voor betaald Premium</h3>
+              <p>Bij de eerste geslaagde Premium-betaling krijg je €10 extra. Samen is dat €11.</p>
+            </article>
+            <article class="card">
+              <span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#icon-gift"></use></svg></span>
+              <strong>3 Vriendenpassen</strong>
+              <h3>Per Huurstunt-account</h3>
+              <p>Met elke pas geef je één vriend één maand Premium cadeau.</p>
+            </article>
+          </div>
+        </section>
+        <section class="faq" aria-labelledby="faq-title">
+          <h2 id="faq-title">Veelgestelde vragen</h2>
+          <details>
+            <summary>Wie kan meedoen?</summary>
+            <p>Iedereen met een gratis of Premium Huurstunt-account kan een persoonlijke link delen en drie Vriendenpassen cadeau geven.</p>
+          </details>
+          <details>
+            <summary>Wat gebeurt er na de cadeaumaand?</summary>
+            <p>Het account van je vriend gaat automatisch terug naar gratis. Wil je vriend Premium houden, dan kan die zelf een betaald abonnement starten.</p>
+          </details>
+          <details>
+            <summary>Verdien ik ook iets met een cadeaulink?</summary>
+            <p>Ja, je krijgt €1 als iemand via je cadeaulink een nieuw account aanmaakt en bevestigt. De gratis maand is het cadeau. Zodra die vriend voor het eerst betaalt voor Premium, verdien je €10 extra.</p>
+            <p>Een vriend met een bestaand gratis account kan ook een Vriendenpas gebruiken. De beloning geldt voor nieuw aangebrachte accounts.</p>
+          </details>
+          <details>
+            <summary>Wanneer kan ik laten uitbetalen?</summary>
+            <p>Goedgekeurde beloningen verschijnen in je beschikbare saldo. Vanaf €10 vraag je in je account een uitbetaling aan op je eigen bankrekening.</p>
+          </details>
+        </section>
+      </div>
+    </section>
+
+    <section id="recipient" class="wrap page recipient" data-view aria-labelledby="recipient-title" hidden>
+      <div class="narrow">
+        <p class="eyebrow" id="recipient-label">Uitnodiging</p>
+        <h1 id="recipient-title" tabindex="-1"></h1>
+        <p class="lead" id="recipient-lead"></p>
+        <div class="panel">
+          <p id="recipient-details"></p>
+          <div class="actions">
+            <button class="btn" id="recipient-join" type="button">Maak een gratis demo-account</button>
+            <button class="btn secondary" id="recipient-existing" type="button">Activeer met een bestaand gratis demo-account</button>
+            <button class="btn secondary" id="recipient-pay" type="button">Simuleer eerste Premium-betaling</button>
+            <a href="#account">Terug naar mijn account</a>
+          </div>
+          <p id="recipient-status" class="notice" role="status" hidden></p>
+        </div>
+      </div>
+    </section>
+
+
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <a href="https://www.huurstunt.nl/" target="_blank" rel="noopener" aria-label="Huurstunt, homepagina"><svg class="brand-logo" viewBox="0 0 1694.6667 392" aria-hidden="true"><use href="#brand-huurstunt"></use></svg></a>
+        <p>Vind jouw nieuwe thuis, vóór de rest reageert</p>
+      </div>
+      <div>
+        <h3>Woningen</h3>
+        <ul class="footer-links">
+          <li><a href="https://www.huurstunt.nl/huren/nederland" target="_blank" rel="noopener">Woning huren</a></li>
+          <li><a href="https://www.huurstunt.nl/woning-verhuren" target="_blank" rel="noopener">Woning verhuren</a></li>
+          <li><a href="https://www.huurstunt.nl/beschikbaarheidscontrole" target="_blank" rel="noopener">Beschikbaarheid</a></li>
+          <li><a href="https://www.huurstunt.nl/zoekopdracht" target="_blank" rel="noopener">Zoekopdracht</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Huurstunt</h3>
+        <ul class="footer-links">
+          <li><a href="https://www.huurstunt.nl/tarieven" target="_blank" rel="noopener">Tarieven</a></li>
+          <li><a href="https://www.huurstunt.nl/over-ons" target="_blank" rel="noopener">Over ons</a></li>
+          <li><a href="https://www.huurstunt.nl/woningaanbod" target="_blank" rel="noopener">Over ons aanbod</a></li>
+          <li><a href="#uitleg" class="feature-link">Verdien met Huurstunt</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Informatie</h3>
+        <ul class="footer-links">
+          <li><a href="https://www.huurstunt.nl/hulp" target="_blank" rel="noopener">Hulp</a></li>
+          <li><a href="https://www.huurstunt.nl/klachtenprocedure" target="_blank" rel="noopener">Klachtenprocedure</a></li>
+          <li><a href="https://www.huurstunt.nl/blog" target="_blank" rel="noopener">Blog</a></li>
+          <li><a href="https://www.huurstunt.nl/nieuws" target="_blank" rel="noopener">Nieuws</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Contact</h3>
+        <ul class="footer-links">
+          <li><a href="https://www.huurstunt.nl/contact" target="_blank" rel="noopener">Klantenservice</a></li>
+          <li><a href="mailto:support@huurstunt.nl">support@huurstunt.nl</a></li>
+          <li><a href="tel:+31851305331">085 - 130 53 31</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="wrap footer-meta">
+      <span>© Huurstunt.nl 2026</span>
+      <a href="https://www.huurstunt.nl/algemene-voorwaarden" target="_blank" rel="noopener">Algemene voorwaarden</a>
+      <a href="https://www.huurstunt.nl/privacyverklaring" target="_blank" rel="noopener">Privacyverklaring</a>
+    </div>
+  </footer>
+  <div class="demo-bar">
+    <div class="wrap">
+      <span>Klikbaar prototype met voorbeeldgegevens</span>
+    </div>
+  </div>
+
+  <dialog id="site-menu" class="site-menu" aria-labelledby="site-menu-title">
+    <div class="dialog-head">
+      <h2 id="site-menu-title" class="sr-only">Menu</h2>
+      <a href="https://www.huurstunt.nl/" target="_blank" rel="noopener" aria-label="Huurstunt, homepagina"><svg class="brand-logo" viewBox="0 0 1694.6667 392" aria-hidden="true"><use href="#brand-huurstunt"></use></svg></a>
+      <form method="dialog"><button class="close" aria-label="Menu sluiten" autofocus>×</button></form>
+    </div>
+    <div class="menu-cta">
+      <a href="https://www.huurstunt.nl/aanmelden" target="_blank" rel="noopener" class="btn">Probeer Premium 14 dagen gratis</a>
+    </div>
+    <nav aria-label="Uitgeklapt menu">
+      <ul class="menu-links">
+        <li><a href="#account">Account <svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg></a></li>
+        <li><a href="https://www.huurstunt.nl/zoekopdracht" target="_blank" rel="noopener">Zoekopdracht <svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg></a></li>
+        <li><a href="https://www.huurstunt.nl/huren/nederland" target="_blank" rel="noopener">Woning huren <svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg></a></li>
+        <li><a href="https://www.huurstunt.nl/woning-verhuren" target="_blank" rel="noopener">Woning verhuren <svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg></a></li>
+        <li><a id="public-nav" href="#uitleg" class="feature-link">Verdien met Huurstunt <svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg></a></li>
+        <li><a href="https://www.huurstunt.nl/over-ons" target="_blank" rel="noopener">Over ons <svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg></a></li>
+        <li><a href="https://www.huurstunt.nl/contact" target="_blank" rel="noopener">Contact <svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg></a></li>
+        <li><a href="https://www.huurstunt.nl/hulp" target="_blank" rel="noopener">Hulp <svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg></a></li>
+      </ul>
+    </nav>
+  </dialog>
+
+  <dialog id="gifts-dialog" aria-labelledby="gifts-dialog-title">
+    <div class="dialog-head">
+      <h2 id="gifts-dialog-title">Jouw Vriendenpassen</h2>
+      <form method="dialog"><button class="close" aria-label="Sluiten">×</button></form>
+    </div>
+    <p class="subtle">Elke link geeft één vriend één maand Premium, zonder betaalgegevens of automatische verlenging.</p>
+    <div id="gift-links" class="gift-links"></div>
+    <p id="gift-copy-status" role="status" class="small" hidden></p>
+  </dialog>
+
+  <dialog id="payout-dialog" aria-labelledby="payout-dialog-title">
+    <div class="dialog-head">
+      <h2 id="payout-dialog-title">Uitbetaling aanvragen</h2>
+      <form method="dialog"><button class="close" aria-label="Sluiten">×</button></form>
+    </div>
+    <p>Je vraagt <strong id="payout-amount"></strong> aan op de demo-rekening die eindigt op 2401.</p>
+    <p class="small">Tijdens de verwerking staat dit bedrag bij ‘Aangevraagd’.</p>
+    <div class="actions dialog-actions">
+      <form method="dialog"><button class="btn secondary">Annuleren</button></form>
+      <button class="btn" type="button" id="payout-confirm">Aanvraag bevestigen</button>
+    </div>
+  </dialog>
+  <p id="feedback" class="toast" role="status" hidden></p>
+
+  <script>
+    const byId = id => document.getElementById(id);
+    const currency = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" });
+    const shortDate = new Intl.DateTimeFormat("nl-NL", { day: "numeric", month: "short", timeZone: "Europe/Amsterdam" });
+    const money = cents => currency.format(cents / 100);
+    const minimumPayout = 1000;
+    const labels = {
+      pending: "In behandeling",
+      available: "Beschikbaar",
+      requested: "Aangevraagd",
+      paid: "Uitbetaald",
+    };
+    const isHostedDemo = document.body.dataset.hostedDemo === "true";
+    function exampleUrl(path, demoRoute) {
+      return isHostedDemo ? new URL("#" + demoRoute, location.origin).href : "https://www.huurstunt.nl/" + path;
+    }
+    const gifts = [1, 2, 3].map(number => ({
+      number,
+      route: "cadeau-" + number,
+      url: exampleUrl("cadeau/DEMO-" + number + "H9V", "cadeau-" + number),
+      claim: null,
+      premiumPaid: false,
+    }));
+    const referral = { route: "uitnodiging", claim: null, premiumPaid: false };
+    const transactions = [
+      { date: "25 nov", title: "Nieuw account bevestigd", cents: 100, status: "pending" },
+      { date: "21 nov", title: "Eerste Premium-betaling", cents: 1000, status: "available" },
+      { date: "14 nov", title: "Nieuw account bevestigd", cents: 100, status: "available" },
+      { date: "4 nov", title: "Nieuw account bevestigd", cents: 100, status: "available" },
+    ];
+
+    function addTransaction(title, cents, status) {
+      transactions.unshift({ date: shortDate.format(new Date()), title, cents, status });
+    }
+
+    function balance(status) {
+      return transactions.filter(entry => entry.status === status).reduce((sum, entry) => sum + entry.cents, 0);
+    }
+
+    function availableBalance() {
+      return balance("available") + balance("requested") + balance("paid");
+    }
+
+    function element(tag, className, value) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (value) node.textContent = value;
+      return node;
+    }
+
+    function renderAccount() {
+      const available = availableBalance();
+      byId("balance").textContent = money(available);
+      byId("pending").textContent = money(balance("pending"));
+      byId("requested").textContent = money(-balance("requested") || 0);
+      byId("payout-open").disabled = available < minimumPayout;
+      byId("approve").disabled = balance("pending") === 0;
+      byId("settle").disabled = balance("requested") === 0;
+      const availableGifts = gifts.filter(gift => gift.claim === null).length;
+      byId("gift-count").textContent = availableGifts + " van " + gifts.length + " cadeaus beschikbaar";
+
+      const rows = transactions.map(entry => {
+        const row = element("tr");
+        const statusCell = element("td");
+        statusCell.append(element("span", "status status-" + entry.status, labels[entry.status]));
+        const amount = (entry.cents > 0 ? "+" : "−") + money(Math.abs(entry.cents));
+        row.append(element("td", "", entry.date), element("td", "", entry.title), statusCell, element("td", "money", amount));
+        return row;
+      });
+      byId("transactions").replaceChildren(...rows);
+    }
+
+    let toastTimer;
+    function announce(message, output = byId("feedback")) {
+      output.textContent = message;
+      output.hidden = false;
+      if (output.id === "feedback") {
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { output.hidden = true; }, 4000);
+      }
+    }
+
+    async function copy(input, output) {
+      const url = input.dataset.shareUrl || input.value;
+      try {
+        await navigator.clipboard.writeText(url);
+        announce("Voorbeeldlink gekopieerd.", output);
+      } catch {
+        input.value = url;
+        input.focus();
+        input.select();
+        announce("De link is geselecteerd. Kopieer die via je browser of toetsenbord.", output);
+      }
+    }
+
+    function renderGifts() {
+      const rows = gifts.map(gift => {
+        const row = element("div", "gift-link");
+        const heading = element("div");
+        heading.append(
+          element("strong", "", "Vriendenpas " + gift.number),
+          element("span", "status", gift.claim ? "Geactiveerd" : "Beschikbaar"),
+        );
+        row.append(heading);
+        if (gift.claim) return row;
+
+        const fields = element("div", "link-box");
+        const input = element("input", "url");
+        input.value = gift.url;
+        input.readOnly = true;
+        input.setAttribute("aria-label", "Voorbeeldlink Vriendenpas " + gift.number);
+        const button = element("button", "btn secondary", "Kopieer");
+        button.type = "button";
+        button.setAttribute("aria-label", "Kopieer Vriendenpas " + gift.number);
+        button.addEventListener("click", () => copy(input, byId("gift-copy-status")));
+        fields.append(input, button);
+        const preview = element("a", "small", "Bekijk Vriendenpas " + gift.number);
+        preview.href = "#" + gift.route;
+        preview.addEventListener("click", () => byId("gifts-dialog").close());
+        row.append(fields, preview);
+        return row;
+      });
+      byId("gift-links").replaceChildren(...rows);
+      byId("gift-copy-status").hidden = true;
+    }
+
+    function invitationAt(route) {
+      if (route === referral.route) return referral;
+      return gifts.find(gift => route === gift.route);
+    }
+
+    function renderRecipient(invitation) {
+      const isGift = invitation !== referral;
+      byId("recipient-label").textContent = isGift ? "Vriendenpas " + invitation.number : "Persoonlijke uitnodiging";
+      byId("recipient-title").textContent = isGift ? "Je krijgt één maand Premium cadeau" : "Je bent uitgenodigd voor Huurstunt";
+      byId("recipient-lead").textContent = isGift
+        ? "Activeer je Vriendenpas en gebruik alle Premium-functies één maand gratis."
+        : "Maak je gratis account aan en begin met zoeken naar een huurwoning.";
+      byId("recipient-details").textContent = isGift
+        ? "Je hebt geen betaalgegevens nodig. Na één maand gaat je account terug naar gratis."
+        : "Via deze persoonlijke link kan de uitnodiger een beloning ontvangen voor jouw aanmelding en eventuele eerste Premium-betaling.";
+      byId("recipient-join").hidden = Boolean(invitation.claim);
+      byId("recipient-existing").hidden = !isGift || Boolean(invitation.claim);
+      const payButton = byId("recipient-pay");
+      payButton.hidden = invitation.claim !== "new" || invitation.premiumPaid;
+      payButton.textContent = isGift ? "Simuleer betaling na de cadeaumaand" : "Simuleer eerste Premium-betaling";
+      const status = byId("recipient-status");
+      status.hidden = !invitation.claim;
+      if (invitation.claim) {
+        status.textContent = invitation.premiumPaid
+          ? "De eerste betaling is gesimuleerd. De uitnodiger heeft €1 en €10 in behandeling of beschikbaar."
+          : recipientConfirmation(invitation, isGift);
+      }
+    }
+
+    function recipientConfirmation(invitation, isGift) {
+      if (!isGift) return "Het demo-account is bevestigd. De €1 voor de uitnodiger staat bij de beloningen.";
+      if (invitation.claim === "existing") return "Vriendenpas geactiveerd op een bestaand gratis demo-account.";
+      return "Vriendenpas geactiveerd en nieuw demo-account bevestigd. De €1 voor de uitnodiger staat bij de beloningen.";
+    }
+
+    function currentRoute() {
+      return location.hash.slice(1) || "account";
+    }
+
+    function renderPage(moveFocus) {
+      const route = currentRoute();
+      const invitation = invitationAt(route);
+      let page = "account";
+      if (invitation) page = "recipient";
+      if (route === "uitleg" || route === "bouwspecificatie" && byId("bouwspecificatie")) page = route;
+      document.querySelectorAll("[data-view]").forEach(view => { view.hidden = view.id !== page; });
+      byId("account-nav").removeAttribute("aria-current");
+      byId("public-nav").removeAttribute("aria-current");
+      if (page === "account") byId("account-nav").setAttribute("aria-current", "page");
+      if (page === "uitleg") byId("public-nav").setAttribute("aria-current", "page");
+      if (invitation) renderRecipient(invitation);
+      renderAccount();
+      const heading = byId(page === "uitleg" ? "public-title" : page === "bouwspecificatie" ? "doc-title" : page + "-title");
+      document.title = heading.textContent.trim().replace(/\s+/g, " ") + " · Huurstunt";
+      if (moveFocus) {
+        window.scrollTo(0, 0);
+        heading.focus({ preventScroll: true });
+      }
+    }
+
+    function claim(isNew) {
+      const invitation = invitationAt(currentRoute());
+      if (!invitation || invitation.claim) return;
+      invitation.claim = isNew ? "new" : "existing";
+      if (isNew) {
+        const description = invitation === referral ? "Nieuw account via uitnodiging" : "Nieuw account via Vriendenpas";
+        addTransaction(description, 100, "pending");
+      }
+      renderRecipient(invitation);
+      renderAccount();
+    }
+
+    const menuButton = byId("menu-open");
+    const menu = byId("site-menu");
+    const notices = byId("site-notices");
+    const accountSidebar = byId("account-sidebar");
+    const sidebarToggle = byId("account-menu-toggle");
+    const referralLink = byId("referral-url");
+    referralLink.dataset.shareUrl = exampleUrl("i/DEMO-7K4M", "uitnodiging");
+
+    function showAccountMenu(open) {
+      accountSidebar.classList.toggle("is-open", open);
+      sidebarToggle.setAttribute("aria-expanded", String(open));
+    }
+
+    sidebarToggle.addEventListener("click", () => showAccountMenu(!accountSidebar.classList.contains("is-open")));
+    byId("account-current-link").addEventListener("click", () => showAccountMenu(false));
+
+    menuButton.addEventListener("click", () => {
+      notices.open = false;
+      menu.showModal();
+      menuButton.setAttribute("aria-expanded", "true");
+    });
+    menu.addEventListener("close", () => menuButton.setAttribute("aria-expanded", "false"));
+    menu.addEventListener("click", event => {
+      const backdropClick = event.target === menu && event.clientX < menu.getBoundingClientRect().left;
+      if (event.target.closest("a") || backdropClick) menu.close();
+    });
+    notices.querySelector("a").addEventListener("click", () => { notices.open = false; });
+
+    byId("copy-referral").addEventListener("click", () => copy(byId("referral-url")));
+    byId("gifts-open").addEventListener("click", () => {
+      renderGifts();
+      byId("gifts-dialog").showModal();
+    });
+    byId("recipient-join").addEventListener("click", () => claim(true));
+    byId("recipient-existing").addEventListener("click", () => claim(false));
+    byId("recipient-pay").addEventListener("click", () => {
+      const invitation = invitationAt(currentRoute());
+      if (!invitation || invitation.claim !== "new" || invitation.premiumPaid) return;
+      invitation.premiumPaid = true;
+      addTransaction("Eerste Premium-betaling", 1000, "pending");
+      renderRecipient(invitation);
+      renderAccount();
+    });
+    byId("approve").addEventListener("click", () => {
+      transactions.filter(entry => entry.status === "pending").forEach(entry => { entry.status = "available"; });
+      renderAccount();
+      announce("De goedgekeurde beloningen zijn beschikbaar.");
+    });
+    byId("payout-open").addEventListener("click", () => {
+      const available = availableBalance();
+      if (available < minimumPayout) return;
+      byId("payout-amount").textContent = money(available);
+      byId("payout-dialog").showModal();
+    });
+    byId("payout-confirm").addEventListener("click", () => {
+      const available = availableBalance();
+      if (available < minimumPayout) return;
+      addTransaction("Uitbetaling", -available, "requested");
+      byId("payout-dialog").close();
+      renderAccount();
+      announce("De demo-uitbetaling is aangevraagd.");
+    });
+    byId("settle").addEventListener("click", () => {
+      transactions.filter(entry => entry.status === "requested").forEach(entry => {
+        entry.status = "paid";
+      });
+      renderAccount();
+      announce("De demo-uitbetaling is afgerond.");
+    });
+    window.addEventListener("hashchange", () => renderPage(true));
+    renderPage(false);
+  </script>
+</body>
+</html>
